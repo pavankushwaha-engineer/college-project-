@@ -5,8 +5,8 @@ function TrackComplaint() {
   const [complaints, setComplaints] = useState([]);
   const [searched, setSearched] = useState(false);
 
-  const API = "http://localhost:8000/api/complaints";
-
+  // const API = "http://localhost:8000/api/complaints";
+const API = "http://localhost:8000/api/complaints";
   const trackComplaint = async (e) => {
     e.preventDefault();
 

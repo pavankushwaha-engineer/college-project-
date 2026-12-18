@@ -11,7 +11,8 @@ function StudentLogin() {
     e.preventDefault();
 
     const response = await fetch(
-      "http://localhost:8000/api/students/login",
+      // "http://localhost:8000/api/students/login"
+     "http://localhost:8000/api/students/login"      ,
       {
         method: "POST",
         headers: {

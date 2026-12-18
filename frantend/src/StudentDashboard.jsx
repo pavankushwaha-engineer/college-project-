@@ -11,7 +11,7 @@ function StudentDashboard() {
 
   const [complaints, setComplaints] = useState([]);
 
-  const API = "http://localhost:8000/api/complaints/my";
+  const API = "http://localhost:8000/api/complaints";
 
   // Get student's complaints
   const getMyComplaints = async () => {
@@ -30,23 +30,23 @@ function StudentDashboard() {
 
       const data = await response.json();
 
-      // Apply locally saved pending changes
       const updatedData = await applyPendingActions(data);
 
       await saveComplaints(updatedData);
 
-      setComplaints(updatedData);
+      const myComplaints = updatedData.filter(
+        (complaint) =>
+          complaint.rollNumber === student?.rollNumber
+      );
 
+      setComplaints(myComplaints);
     } catch (error) {
       console.log("Using saved complaints:", error.message);
 
-      // Get complaints from IndexedDB
       const savedComplaints = await getComplaints();
 
-      // Apply pending changes
       const updatedData = await applyPendingActions(savedComplaints);
 
-      // Show only this student's complaints
       const myComplaints = updatedData.filter(
         (complaint) =>
           complaint.rollNumber === student?.rollNumber
@@ -59,7 +59,6 @@ function StudentDashboard() {
   useEffect(() => {
     getMyComplaints();
 
-    // Refresh when browser comes online
     const handleOnline = () => {
       getMyComplaints();
     };
@@ -82,35 +81,78 @@ function StudentDashboard() {
   return (
     <div className="dashboard-container">
       <div className="dashboard-card">
-        <button className="logout-btn" onClick={logout}>
-          Logout
-        </button>
 
-        <h1>Student Dashboard</h1>
+        <div className="dashboard-header">
+          <div>
+            <p className="dashboard-label">STUDENT PORTAL</p>
+            <h1>Student Dashboard</h1>
+          </div>
 
-        <h2>Welcome, {student?.studentName}!</h2>
-
-        <div className="student-details">
-          <p>Name: {student?.studentName}</p>
-          <p>Roll Number: {student?.rollNumber}</p>
-          <p>Email: {student?.email}</p>
+          <button className="logout-btn" onClick={logout}>
+            Logout
+          </button>
         </div>
 
-        <h2>My Complaints</h2>
+        <div className="welcome-section">
+          <h2>Welcome, {student?.studentName}!</h2>
+          <p>Manage and track your college complaints here.</p>
+        </div>
+
+        <div className="student-details">
+          <div className="detail-box">
+            <span>Name</span>
+            <p>{student?.studentName}</p>
+          </div>
+
+          <div className="detail-box">
+            <span>Roll Number</span>
+            <p>{student?.rollNumber}</p>
+          </div>
+
+          <div className="detail-box">
+            <span>Email Address</span>
+            <p>{student?.email}</p>
+          </div>
+        </div>
+
+        <div className="complaints-heading">
+          <h2>My Complaints</h2>
+
+          <span className="complaint-count">
+            {complaints.length} Total
+          </span>
+        </div>
 
         {complaints.length === 0 ? (
-          <p>No complaints submitted yet.</p>
+          <div className="empty-complaints">
+            <div className="empty-icon">📋</div>
+            <h3>No Complaints Yet</h3>
+            <p>You haven't submitted any complaints.</p>
+          </div>
         ) : (
-          complaints.map((complaint) => (
-            <div className="complaint-card" key={complaint._id}>
-              <p>Category: {complaint.category}</p>
+          <div className="complaints-list">
+            {complaints.map((complaint) => (
+              <div className="complaint-card" key={complaint._id}>
+                <div className="complaint-card-header">
+                  <h3>{complaint.category}</h3>
 
-              <p>Description: {complaint.description}</p>
+                  <span
+                    className={`student-status ${complaint.status
+                      ?.toLowerCase()
+                      .replace(/\s+/g, "-")}`}
+                  >
+                    {complaint.status}
+                  </span>
+                </div>
 
-              <p>Status: {complaint.status}</p>
-            </div>
-          ))
+                <p className="complaint-description">
+                  {complaint.description}
+                </p>
+              </div>
+            ))}
+          </div>
         )}
+
       </div>
     </div>
   );
@@ -120,49 +162,58 @@ export default StudentDashboard;
 
 
 
+
+
 // import { useEffect, useState } from "react";
-// import { saveComplaints, getComplaints } from "./offlineDB";
+
+// import {
+//   saveComplaints,
+//   getComplaints,
+//   applyPendingActions,
+// } from "./offlineDB";
 
 // function StudentDashboard() {
 //   const student = JSON.parse(localStorage.getItem("student"));
+
 //   const [complaints, setComplaints] = useState([]);
 
+//   // const API = "http://localhost:8000/api/complaints/my";
+//   const API = "http://localhost:8000/api/complaints";
+//   // Get student's complaints
 //   const getMyComplaints = async () => {
 //     const token = localStorage.getItem("studentToken");
 
 //     try {
-//       // Check internet connection
-//       if (!navigator.onLine) {
-//         throw new Error("Offline");
-//       }
+//       const response = await fetch(API, {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
-//       // Get complaints from MongoDB
-//       const response = await fetch(
-//         "http://localhost:8000/api/complaints/my",
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
+//       if (!response.ok) {
+//         throw new Error("Unable to fetch complaints");
+//       }
 
 //       const data = await response.json();
 
-//       if (response.ok) {
-//         // Save complaints in IndexedDB
-//         await saveComplaints(data);
+//       // Apply locally saved pending changes
+//       const updatedData = await applyPendingActions(data);
 
-//         // Show complaints
-//         setComplaints(data);
-//       } else {
-//         alert(data.message);
-//       }
+//       await saveComplaints(updatedData);
+
+//       setComplaints(updatedData);
+
 //     } catch (error) {
-//       // Get previously saved complaints from IndexedDB
+//       console.log("Using saved complaints:", error.message);
+
+//       // Get complaints from IndexedDB
 //       const savedComplaints = await getComplaints();
 
-//       // Show only the logged-in student's complaints
-//       const myComplaints = savedComplaints.filter(
+//       // Apply pending changes
+//       const updatedData = await applyPendingActions(savedComplaints);
+
+//       // Show only this student's complaints
+//       const myComplaints = updatedData.filter(
 //         (complaint) =>
 //           complaint.rollNumber === student?.rollNumber
 //       );
@@ -173,18 +224,30 @@ export default StudentDashboard;
 
 //   useEffect(() => {
 //     getMyComplaints();
+
+//     // Refresh when browser comes online
+//     const handleOnline = () => {
+//       getMyComplaints();
+//     };
+
+//     window.addEventListener("online", handleOnline);
+
+//     return () => {
+//       window.removeEventListener("online", handleOnline);
+//     };
 //   }, []);
 
+//   // Student Logout
 //   const logout = () => {
 //     localStorage.removeItem("studentToken");
 //     localStorage.removeItem("student");
+
 //     window.location.href = "/login";
 //   };
 
 //   return (
 //     <div className="dashboard-container">
 //       <div className="dashboard-card">
-
 //         <button className="logout-btn" onClick={logout}>
 //           Logout
 //         </button>
@@ -207,12 +270,13 @@ export default StudentDashboard;
 //           complaints.map((complaint) => (
 //             <div className="complaint-card" key={complaint._id}>
 //               <p>Category: {complaint.category}</p>
+
 //               <p>Description: {complaint.description}</p>
+
 //               <p>Status: {complaint.status}</p>
 //             </div>
 //           ))
 //         )}
-
 //       </div>
 //     </div>
 //   );

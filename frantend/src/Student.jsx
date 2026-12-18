@@ -5,7 +5,7 @@ function Student() {
 const [category, setCategory] = useState("");
 const [description, setDescription] = useState("");
 
-const API = "http://localhost:8000/api/complaints";
+const API = "http://localhost:8000/api/complaints"; 
 
 const submitComplaint = async (e) => {
 e.preventDefault();
